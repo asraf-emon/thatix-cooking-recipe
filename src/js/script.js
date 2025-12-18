@@ -1,21 +1,25 @@
+// API Elements
 const LOOKUP_API_URL = "https://www.themealdb.com/api/json/v1/1/lookup.php?i=";
 const SEARCH_BY_LETTER_URL =
   "https://www.themealdb.com/api/json/v1/1/search.php?f=";
 const SEARCH_BY_NAME_URL =
   "https://www.themealdb.com/api/json/v1/1/search.php?s=";
 
+// DOM Elements
 const cardsContainer = document.getElementById("recipe-cards-container");
 const loadingMessage = document.getElementById("loading-message");
-const modalBodyContent = document.getElementById("modal-body-content");
 const modalTitle = document.getElementById("recipeDetailModalLabel");
+const modalBodyContent = document.getElementById("modal-body-content");
 const recipeDetailModal = new bootstrap.Modal(
   document.getElementById("recipeDetailModal")
 );
 
+// Search Section Elements
 const mainTitleElement = document.querySelector(".container > h1");
 const searchInput = document.querySelector(".search-input");
 const searchButton = document.querySelector(".search-icon-box");
 
+// Scroll To Top + Progress Elements
 const scrollToTopBtn = document.getElementById("scrollToTopBtn");
 const progressCircle = document.getElementById("progressCircle");
 const percentageText = document.getElementById("scrollPercentage");
@@ -26,6 +30,7 @@ if (progressCircle) {
   progressCircle.style.strokeDashoffset = circleCircumference;
 }
 
+// Scroll Progress Update Function
 function updateScrollProgress() {
   if (!scrollToTopBtn || !progressCircle || !percentageText) return;
 
@@ -33,35 +38,36 @@ function updateScrollProgress() {
     document.documentElement.scrollHeight -
     document.documentElement.clientHeight;
   const currentScroll = document.documentElement.scrollTop;
-
   let scrollPercentage = (currentScroll / totalHeight) * 100;
-  if (isNaN(scrollPercentage)) scrollPercentage = 0;
+
+  if (isNaN(scrollPercentage)) {
+    scrollPercentage = 0;
+  }
   const roundedPercentage = Math.round(scrollPercentage);
 
   if (totalHeight <= 0 || currentScroll < 50) {
     scrollToTopBtn.style.display = "none";
     return;
   }
-
   scrollToTopBtn.style.display = "block";
-
   const offset =
     circleCircumference - (scrollPercentage / 100) * circleCircumference;
-
   progressCircle.style.strokeDashoffset = offset;
-  percentageText.textContent = `${roundedPercentage}%`;
+  percentageText.textContent = `${roundedPercentage}`;
 
   const scrollIcon = scrollToTopBtn.querySelector(".scroll-icon");
-
   if (roundedPercentage >= 99 && scrollIcon) {
     percentageText.style.display = "none";
     scrollIcon.style.display = "block";
   } else {
     percentageText.style.display = "block";
-    if (scrollIcon) scrollIcon.style.display = "none";
+    if (scrollIcon) {
+      scrollIcon.style.display = "none";
+    }
   }
 }
 
+// Scroll to Top Function
 function scrollToTop() {
   window.scrollTo({
     top: 0,
@@ -69,11 +75,13 @@ function scrollToTop() {
   });
 }
 
+// Event Listeners
 window.addEventListener("scroll", updateScrollProgress);
 if (scrollToTopBtn) {
   scrollToTopBtn.addEventListener("click", scrollToTop);
 }
 
+// Search Handler
 async function handleSearch(searchTerm) {
   const trimmedSearchTerm = searchTerm.trim();
 
@@ -81,61 +89,69 @@ async function handleSearch(searchTerm) {
     fetchAllRecipes();
     return;
   }
-
-  if (mainTitleElement) mainTitleElement.textContent = "";
-
-  if (loadingMessage) loadingMessage.style.display = "block";
+  if (mainTitleElement) {
+    mainTitleElement.textContent = "";
+  }
+  if (loadingMessage) {
+    loadingMessage.style.display = "block";
+  }
   cardsContainer.innerHTML = "";
 
   try {
     const response = await fetch(SEARCH_BY_NAME_URL + trimmedSearchTerm);
     const data = await response.json();
 
-    if (loadingMessage) loadingMessage.style.display = "none";
-
+    if (loadingMessage) {
+      loadingMessage.style.display = "none";
+    }
     if (data.meals) {
       renderMealCards(data.meals);
     } else {
       cardsContainer.innerHTML = `<div class="col-12 text-center p-5">
-                                  <h2 class="text-danger">No data found</h2>
-                                  <p class="text-muted">Sorry, we couldn't find any recipes matching "${trimmedSearchTerm}".</p>
+                                    <h2 class="text-danger">No Data Found</h2>
+                                    <p class="text-muted">Sorry, we couldn't find any recipes matching ${trimmedSearchTerm}.</p>
                                   </div>`;
     }
   } catch (error) {
-    if (loadingMessage) loadingMessage.style.display = "none";
+    if (loadingMessage) {
+      loadingMessage.style.display = "none";
+    }
     console.error("Error fetching search results:", error);
     cardsContainer.innerHTML = `<div class="col-12 text-center p-5">
-                                <h2 class="text-danger">Search Failed</h2>
-                                <p class="text-muted">An error occurred while fetching data.</p>
-                                </div>`;
+        <h2 class="text-danger">Search Failed</h2>
+        <p class="text-muted">An error occurred while fetching data.</p>
+      </div>`;
   }
 }
 
+// Input Events
 if (searchInput) {
   searchInput.addEventListener("input", () => {
     if (searchInput.value.trim() === "") {
       fetchAllRecipes();
     }
   });
-
   searchButton.addEventListener("click", () => {
     const searchTerm = searchInput.value.trim();
     handleSearch(searchTerm);
   });
-
-  searchInput.addEventListener("keypress", function (event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
       const searchTerm = searchInput.value.trim();
       handleSearch(searchTerm);
     }
   });
 }
 
+// Fetch All Recipes (A–Z)
 async function fetchAllRecipes() {
-  if (mainTitleElement) mainTitleElement.textContent = "Latest Recipes";
-
-  if (loadingMessage) loadingMessage.style.display = "block";
+  if (mainTitleElement) {
+    mainTitleElement.textContent = "Latest Recipes";
+  }
+  if (loadingMessage) {
+    loadingMessage.style.display = "block";
+  }
   cardsContainer.innerHTML = "";
 
   let allMeals = [];
@@ -153,47 +169,50 @@ async function fetchAllRecipes() {
       console.error("Error fetching data for letter", letter, ":", error);
     }
   }
-
-  if (loadingMessage) loadingMessage.style.display = "none";
-
+  if (loadingMessage) {
+    loadingMessage.style.display = "none";
+  }
   const uniqueMeals = Array.from(
     new Map(allMeals.map((meal) => [meal.idMeal, meal])).values()
   );
-
   console.log(`Successfully loaded ${uniqueMeals.length} recipes.`);
-
   renderMealCards(uniqueMeals);
 }
 
+// Render Cards
 function renderMealCards(meals) {
   let cardHtml = "";
   meals.forEach((meal) => {
     const description = meal.strInstructions
       ? meal.strInstructions.substring(0, 80) + "..."
       : "No description available.";
-
     cardHtml += `<div class="col-sm-6 col-md-4 col-lg-3">
-                  <div class="card recipe-card h-100">
-                  <img src="${meal.strMealThumb}" class="card-img-top" alt="${meal.strMeal}">
-                  <div class="card-body d-flex flex-column">
-                  <h5 class="card-title">${meal.strMeal}</h5>
-                  <p class="card-text flex-grow-1">${description}</p>
-                  <button class="btn view-details-btn mt-3 text-uppercase" onclick="fetchMealDetails('${meal.idMeal}')">
-                  View Details
-                  </button>
-                  </div>
-                  </div>
-                  </div>
-                  `;
+        <div class="card recipe-card h-100">
+          <img
+            src="${meal.strMealThumb}"
+            class="card-img-top"
+            alt="${meal.strMeal}"
+          />
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">${meal.strMeal}</h5>
+            <p class="card-text flex-grow-1">${description}</p>
+            <button
+              class="btn view-details-btn mt-3 text-uppercase"
+              onclick="fetchMealDetails('${meal.idMeal}')"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>`;
   });
   cardsContainer.innerHTML = cardHtml;
 }
 
+// Fetch Meal Details
 async function fetchMealDetails(mealId) {
-  modalBodyContent.innerHTML =
-    '<div class="text-center py-5">Loading details...</div>';
+  modalBodyContent.innerHTML = `<div class="text-center py-5">Loading details...</div>`;
   recipeDetailModal.show();
-
   try {
     const response = await fetch(LOOKUP_API_URL + mealId);
     const data = await response.json();
@@ -202,16 +221,15 @@ async function fetchMealDetails(mealId) {
       const meal = data.meals[0];
       displayMealDetails(meal);
     } else {
-      modalBodyContent.innerHTML =
-        '<div class="text-center py-5 text-danger">Details not found.</div>';
+      modalBodyContent.innerHTML = `<div class="text-center py-5 text-danger">Details not found.</div>`;
     }
   } catch (error) {
     console.error("Error fetching meal details:", error);
-    modalBodyContent.innerHTML =
-      '<div class="text-center py-5 text-danger">Failed to load recipe details.</div>';
+    modalBodyContent.innerHTML = `<div class="text-center py-5 text-danger">Failed to load recipe details.</div>`;
   }
 }
 
+// Display Meal Details
 function displayMealDetails(meal) {
   modalTitle.textContent = meal.strMeal;
 
@@ -220,33 +238,41 @@ function displayMealDetails(meal) {
     const ingredient = meal[`strIngredient${i}`];
     const measure = meal[`strMeasure${i}`];
 
-    if (ingredient && ingredient.trim() !== "" && ingredient.trim() !== null) {
-      ingredientsList += `<li>${measure} - ${ingredient}</li>`;
+    if (ingredient && ingredient.trim()) {
+      ingredientsList += `<li>${[measure, ingredient]
+        .filter(Boolean)
+        .join(" ")}</li>`;
     }
   }
-
   const detailsHtml = `
-                      <div class="row">
-                      <div class="col-md-5">
-                      <img src="${
-                        meal.strMealThumb
-                      }" class="img-fluid rounded mb-3" alt="${meal.strMeal}">
-                      <p><strong>Category:</strong> ${meal.strCategory}</p>
-                      <p><strong>Area:</strong> ${meal.strArea}</p>
-                      ${
-                        meal.strYoutube
-                          ? `<p><a href="${meal.strYoutube}" target="_blank" class="text-danger">Watch on YouTube</a></p>`
-                          : ""
-                      }
-                            </div>
-                            <div class="col-md-7">
-                            <h6>Ingredients:</h6>
-                            <ul class="list-unstyled ingredients-list">${ingredientsList}</ul>
-                            <h6 class="mt-3">Instructions:</h6>
-                            <p>${meal.strInstructions}</p>
-                            </div>
-                            </div>
-                            `;
+  <div class="row">
+    <div class="col-md-5">
+      <img
+        src="${meal.strMealThumb}"
+        class="img-fluid rounded mb-3"
+        alt="${meal.strMeal}"
+      />
+      <p><strong>Category:</strong> ${meal.strCategory}</p>
+      <p><strong>Area:</strong> ${meal.strArea}</p>
+      ${
+        meal.strYoutube
+          ? `<p>
+               <a href="${meal.strYoutube}" target="_blank" class="text-danger">
+                 Watch on YouTube
+               </a>
+             </p>`
+          : ""
+      }
+    </div>
+    <div class="col-md-7">
+      <h6>Ingredients:</h6>
+      <ul class="list-unstyled ingredients-list">${ingredientsList}</ul>
+      <h6 class="mt-3">Instructions:</h6>
+      <p>${meal.strInstructions}</p>
+    </div>
+  </div>
+`;
+
   modalBodyContent.innerHTML = detailsHtml;
 }
 
